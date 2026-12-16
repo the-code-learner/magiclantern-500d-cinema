@@ -35,7 +35,10 @@ jobs:
           sha256sum magiclantern.zip
       - name: Check PTP handler linked
         run: |
-          map=upstream/platform/500D.111/build/autoexec.map
-          test -s "$map"
-          grep -n 'ptp-ml' "$map"
-          grep -n 'cinema_payload' "$map" || true
+          cd upstream/platform/500D.111/build
+          grep -n 'ptp-ml.o' location.map
+          arm-none-eabi-nm -a magiclantern > usb-symbols.txt
+          grep -E '[[:space:]]ptp_handler_PTP_ML_CODE$' usb-symbols.txt
+          grep -E '[[:space:]]__ptp_handler_PTP_ML_CODE$' usb-symbols.txt
+          grep -E '[[:space:]]cinema_payload$' usb-symbols.txt
+          arm-none-eabi-size magiclantern
