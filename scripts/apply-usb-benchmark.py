@@ -14,7 +14,13 @@ case="\t\tcase PTP_ML_USB_Version:"
 if s.count(anchor)!=1 or s.count(case)!=1:
     raise SystemExit("Unexpected source or patch already applied")
 s=s.replace(anchor,"static unsigned char cinema_payload[128*1024] __attribute__((aligned(32)));\n\n"+anchor)
-s=s.replace(case,"""        case 0x500C: /* experimental 500C synthetic benchmark */
+s=s.replace(case,"""        case 0x500B: /* 500C protocol identity, version 1 */
+            msg.param_count = 2;
+            msg.param[0] = 0x35303043;
+            msg.param[1] = 1;
+            break;
+
+        case 0x500C: /* experimental 500C synthetic benchmark */
             msg.param_count = 0;
             if (param2 == 0 || param2 > sizeof(cinema_payload)) {
                 msg.id = PTP_RC_ParameterNotSupported;
