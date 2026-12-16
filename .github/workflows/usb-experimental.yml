@@ -42,3 +42,23 @@ jobs:
           grep -Ei '[[:space:]]__ptp_handler_(PTP_ML_CODE|0xa1e8)$' usb-symbols.txt
           grep -E '[[:space:]]cinema_payload$' usb-symbols.txt
           arm-none-eabi-size magiclantern
+      - name: Record build provenance
+        run: |
+          mkdir -p build/usb-experimental
+          cp upstream/platform/500D.111/build/magiclantern.zip build/usb-experimental/
+          cp upstream/platform/500D.111/build/usb-symbols.txt build/usb-experimental/
+          cp scripts/apply-usb-benchmark.py build/usb-experimental/
+          git -C upstream diff -- src/ptp-ml.c > build/usb-experimental/firmware.patch
+          git -C upstream rev-parse HEAD > build/usb-experimental/upstream-revision.txt
+          git rev-parse HEAD > build/usb-experimental/project-revision.txt
+          arm-none-eabi-gcc --version > build/usb-experimental/toolchain.txt
+          printf '%s\n' 'EXPERIMENTAL: NOT HARDWARE VALIDATED. DO NOT INSTALL.' > build/usb-experimental/README.txt
+          cd build/usb-experimental
+          sha256sum magiclantern.zip firmware.patch apply-usb-benchmark.py > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 500C-USB-v1-UNTESTED
+          path: build/usb-experimental/
+          if-no-files-found: error
+          retention-days: 14
