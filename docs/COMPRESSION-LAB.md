@@ -1,0 +1,3 @@
+# Compression lab
+
+Run `python3 tools/raw_benchmark.py frame.raw --width 1920 --height 1080 --bits 14` on an unpacked little-endian uint16 Bayer frame. This is not an MLV parser. Tests same-CFA horizontal prediction, zlib level 1, and 0–4 bits of truncation. Reports ratio relative to packed source, encode time and RMSE; verifies exact recovery of quantized samples. Shift zero is lossless. Ratios exclude container overhead. Python desktop timing cannot predict DIGIC IV performance. No BRAW compatibility. Test real dark, bright, noisy and textured frames before selecting any codec. Investigate reported 500D reduced-bit-depth artifacts before enabling non-default capture modes.
