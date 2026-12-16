@@ -34,6 +34,7 @@ def main():
         session=Session(BulkTransport(ep_in,ep_out,packet_size=ep_in.wMaxPacketSize))
         session.open()
         try:
+            session.identify()
             speed=session.benchmark(args.size)
             print(f"Verified {args.size} bytes: {speed:.3f} MiB/s")
         finally:
