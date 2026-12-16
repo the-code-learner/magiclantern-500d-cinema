@@ -28,6 +28,16 @@ class Session:
         self.tid+=1
         return tid
 
+    def identify(self):
+        tid=self.next_id()
+        try:
+            data,response=self.transport.exchange(struct.pack("<IHHII",16,1,0xa1e8,tid,0x500b),False)
+            if data is not None or parse(response,3,0x2001,tid)!=struct.pack("<II",0x35303043,1):
+                raise ValueError("unrecognized 500C protocol")
+        except Exception:
+            self.failed=True
+            raise
+
     def benchmark(self,size):
         import time
         tid=self.next_id()
