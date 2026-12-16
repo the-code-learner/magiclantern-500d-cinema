@@ -65,4 +65,5 @@ class Session:
             raise
         finally:
             self.active=False
+            self.identified=False
             self.tid=1
