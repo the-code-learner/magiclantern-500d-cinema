@@ -1,0 +1,27 @@
+name: PTP source audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ptp-audit.yml'
+      - 'tools/audit_ptp_opcodes.py'
+      - 'firmware/usb_benchmark_handler.c'
+      - 'scripts/fetch-upstream.sh'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/fetch-upstream.sh
+      - name: Inventory upstream PTP operations
+        run: python3 tools/audit_ptp_opcodes.py upstream | tee ptp-inventory.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ptp-source-inventory
+          path: ptp-inventory.txt
+          retention-days: 14
