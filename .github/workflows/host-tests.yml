@@ -30,3 +30,11 @@ jobs:
           sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-dev
           arm-none-eabi-gcc -std=c99 -Os -march=armv5te -marm -ffreestanding -Wall -Wextra -Werror -c tools/rice_codec.c -o /tmp/rice_arm.o
           arm-none-eabi-size /tmp/rice_arm.o
+      - name: Adaptive codec ARM compile
+        run: |
+          arm-none-eabi-gcc -std=c99 -Os -march=armv5te -marm -ffreestanding -Wall -Wextra -Werror -c tools/rice_block.c -o /tmp/rice_block_arm.o
+          arm-none-eabi-size /tmp/rice_block_arm.o
+      - name: Synthetic host throughput benchmark
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror tools/rice_codec.c tools/rice_block.c tools/rice_perf.c -o /tmp/rice_perf
+          /tmp/rice_perf
