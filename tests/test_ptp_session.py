@@ -16,7 +16,8 @@ class FakeTransport:
         if self.fail:
             raise TimeoutError("simulated disconnect")
         data=packet(2,code,tid,payload(struct.unpack_from("<I",request,16)[0])) if expect_data else None
-        return data,packet(3,0x2001,tid)
+        identity=struct.pack('<II',0x35303043,1) if code==0xa1e8 and not expect_data else b''
+        return data,packet(3,0x2001,tid,identity)
 
 class SessionTests(unittest.TestCase):
     def test_lifecycle(self):
@@ -39,3 +40,23 @@ class SessionTests(unittest.TestCase):
     def test_inactive(self):
         with self.assertRaises(RuntimeError):
             Session(FakeTransport()).benchmark(256)
+    def test_identity(self):
+        t=FakeTransport()
+        s=Session(t)
+        s.open()
+        s.identify()
+        self.assertGreater(s.benchmark(1024),0)
+        s.close()
+    def test_wrong_identity(self):
+        class Wrong(FakeTransport):
+            def exchange(self,request,expect_data):
+                data,response=super().exchange(request,expect_data)
+                if len(response)==20:
+                    response=response[:-4]+struct.pack("<I",2)
+                return data,response
+        s=Session(Wrong())
+        s.open()
+        with self.assertRaises(ValueError):
+            s.identify()
+        with self.assertRaises(RuntimeError):
+            s.benchmark(1024)
