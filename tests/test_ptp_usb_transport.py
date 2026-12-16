@@ -43,3 +43,17 @@ class TransportTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             t.exchange(b"cmd",False)
         self.assertTrue(t.failed)
+    def test_bad_container_order(self):
+        data=packet(2,0xa1e8,1,b"x")
+        t=BulkTransport(In([data]),Out())
+        with self.assertRaises(ValueError):
+            t.exchange(b"cmd",False)
+    def test_data_followed_by_data_is_rejected(self):
+        data=packet(2,0xa1e8,1,b"x")
+        t=BulkTransport(In([data,data]),Out())
+        with self.assertRaises(ValueError):
+            t.exchange(b"cmd",True)
+    def test_receive_buffer_cap(self):
+        t=BulkTransport(In([b"x"*140000]),Out())
+        with self.assertRaises(ValueError):
+            t.exchange(b"cmd",True)
