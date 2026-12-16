@@ -36,7 +36,7 @@ jobs:
       - name: Check PTP handler linked
         run: |
           cd upstream/platform/500D.111/build
-          grep -E '\.ptp_handlers.*ptp-ml\.o' location.map
+          grep -F '.ptp_handlers' location.map | grep -F 'ptp-ml.o'
           arm-none-eabi-nm -a magiclantern > usb-symbols.txt
           grep -E '[[:space:]]ptp_handler_PTP_ML_CODE$' usb-symbols.txt
           grep -E '[[:space:]]__ptp_handler_(PTP_ML_CODE|0x[Aa]1[Ee]8)
