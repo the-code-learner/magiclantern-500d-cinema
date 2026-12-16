@@ -30,3 +30,15 @@ jobs:
           unzip -t magiclantern.zip
           unzip -Z1 magiclantern.zip | grep -E '(^|/)autoexec\.bin$'
           sha256sum magiclantern.zip
+      - name: Save baseline checksum and package
+        run: |
+          cd upstream/platform/500D.111/build
+          sha256sum magiclantern.zip > magiclantern.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 500D-111-unmodified-baseline-UNTESTED
+          path: |
+            upstream/platform/500D.111/build/magiclantern.zip
+            upstream/platform/500D.111/build/magiclantern.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
