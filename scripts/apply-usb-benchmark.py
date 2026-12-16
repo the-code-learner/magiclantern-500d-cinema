@@ -27,4 +27,12 @@ s=s.replace(case,"""        case 0x500C: /* experimental 500C synthetic benchmar
             break;
 
 """+case)
+# The legacy remote-menu implementation no longer compiles against current ML.
+# Disable it only in this experimental build; also exclude arbitrary memory operations.
+start=s.index("static void fill_uint32(")
+end=s.index("static unsigned char cinema_payload")
+s=s[:start]+s[end:]
+start=s.index("\t\tcase PTP_ML_GetMemory:")
+end=s.index("\t\tdefault:\n\t\t\tmsg.id = PTP_RC_ParameterNotSupported;",start)
+s=s[:start]+s[end:]
 p.write_text(s)
