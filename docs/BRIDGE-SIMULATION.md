@@ -10,6 +10,6 @@ Use a new filename; existing files are never overwritten. The queue is single-th
 
 Records use a 20-byte little-endian header (4-byte 5CFR magic, uint64 sequence, uint32 payload length, uint32 CRC32), followed by payload. The simulator verifies expected frame count and SHA-256 of concatenated payloads after flushing and syncing the file.
 
-The spool has no completion footer: a file truncated exactly at a frame boundary cannot be distinguished from a shorter valid file without the expected count or external manifest. A failed simulation may leave a partial file. Do not treat it as a completed capture.
+The simulator now creates an exclusive .complete.json sidecar after checking expected frame count, payload size and SHA-256. The verifier rejects missing, malformed or mismatched manifests, including frame-boundary truncation. A failed simulation may leave a partial spool or sidecar. Directory metadata is not synced; power-loss durability is not guaranteed.
 
-This is not a real-time throughput measurement or a video format. The next steps are a completion manifest, producer/consumer timing and a camera-side frame transport feasibility check. No hardware validation has occurred.
+This is not a real-time throughput measurement or a video format. The next steps are producer/consumer timing and a camera-side frame transport feasibility check. No hardware validation has occurred.
