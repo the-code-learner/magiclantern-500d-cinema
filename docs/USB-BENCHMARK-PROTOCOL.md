@@ -11,7 +11,7 @@ Use PTP USB opcode 0xA1E8 within an open PTP session.
 Identity is a compatibility check, not authentication. The old standalone handler draft is not linked.
 
 ## Host
-Python 3, PyUSB and libusb. The client requires explicit product ID and experimental firmware confirmation. It does not detach kernel drivers or change USB configuration. It validates transaction IDs, lengths, response codes and payload bytes. On a transport error reconnect before another session.
+Python 3, PyUSB and libusb. The client requires explicit product ID, experimental firmware confirmation, and confirmation of exclusive PTP access. The endpoint descriptors are checked before claiming the USB interface. It does not detach kernel drivers or change USB configuration. It validates transaction IDs, lengths, response codes and payload bytes. On a transport error reconnect before another session.
 
 ## Validation
 Build 49925551096 passed compilation, ZIP and linked symbol checks. No physical camera validation yet. Do not install on a camera based solely on CI success.
