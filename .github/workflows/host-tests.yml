@@ -38,3 +38,8 @@ jobs:
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror tools/rice_codec.c tools/rice_block.c tools/rice_perf.c -o /tmp/rice_perf
           /tmp/rice_perf
+      - name: Paced synthetic bridge smoke test
+        run: |
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          python3 -m tools.bridge_paced "$d/capture.spool" --frames 48 --fps 24 --size 1612800 --buffer-mib 32
