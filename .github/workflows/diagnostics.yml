@@ -33,3 +33,9 @@ jobs:
           unzip -t magiclantern.zip
           unzip -Z1 magiclantern.zip | grep -E '(^|/)autoexec\.bin$'
           sha256sum magiclantern.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 500C-diagnostics-UNTESTED
+          path: upstream/platform/500D.111/build/magiclantern.zip
+          if-no-files-found: error
+          retention-days: 14
