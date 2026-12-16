@@ -18,7 +18,7 @@ jobs:
       - name: Install candidate toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi build-essential git python3 python3-pil zip unzip
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libnewlib-dev build-essential git python3 python3-pil zip unzip
           arm-none-eabi-gcc --version
       - name: Fetch pinned upstream
         run: bash scripts/fetch-upstream.sh
