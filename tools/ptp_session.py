@@ -6,6 +6,7 @@ class Session:
     def __init__(self, transport):
         self.transport=transport
         self.active=False
+        self.identified=False
         self.failed=False
         self.tid=1
 
@@ -34,14 +35,17 @@ class Session:
             data,response=self.transport.exchange(struct.pack("<IHHII",16,1,0xa1e8,tid,0x500b),False)
             if data is not None or parse(response,3,0x2001,tid)!=struct.pack("<II",0x35303043,1):
                 raise ValueError("unrecognized 500C protocol")
+            self.identified=True
         except Exception:
             self.failed=True
             raise
 
     def benchmark(self,size):
         import time
+        if not self.identified:
+            raise RuntimeError("identify 500C before benchmark")
+        request=command(self.tid,size)
         tid=self.next_id()
-        request=command(tid,size)
         try:
             start=time.monotonic()
             data,response=self.transport.exchange(request,True)
