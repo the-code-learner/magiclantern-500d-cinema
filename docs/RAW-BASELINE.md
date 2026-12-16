@@ -1,0 +1,3 @@
+# RAW baseline
+
+Pinned upstream platform/500D.111/modules.included lists mlv_lite, mlv_play, mlv_snd, bench, edmac, dual_iso and silent. crop_rec is not listed. Inclusion is not proof of runtime support. Verify module loading, frame geometry, actual bit depth, audio sync and sustained throughput on hardware before making claims. Start with upstream settings, short clips and a spare card. Stop on errors, overheating or corruption. No SD overclock or register modifications in baseline. Record measured payload bytes per second, frame drops, duration and clip integrity. The mlv_lite implementation path remains to be resolved.
