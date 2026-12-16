@@ -27,17 +27,15 @@ def main():
             raise SystemExit("Interface busy; close camera applications first")
     except NotImplementedError:
         pass
-    if ep_in is None or ep_out is None:
-        raise SystemExit("Required USB bulk endpoints absent")
     intf=cfg[(iface,alt)]
     ep_in=usb.util.find_descriptor(intf,bEndpointAddress=ins[0])
     ep_out=usb.util.find_descriptor(intf,bEndpointAddress=outs[0])
     if ep_in is None or ep_out is None:
         raise SystemExit("Required USB bulk endpoints absent")
+    if not 12<=ep_in.wMaxPacketSize<=16384:
+        raise SystemExit("Unsupported endpoint packet size")
     usb.util.claim_interface(dev,iface)
     try:
-        if not 12<=ep_in.wMaxPacketSize<=16384:
-            raise SystemExit("Unsupported endpoint packet size")
         session=Session(BulkTransport(ep_in,ep_out,packet_size=ep_in.wMaxPacketSize))
         session.open()
         try:
