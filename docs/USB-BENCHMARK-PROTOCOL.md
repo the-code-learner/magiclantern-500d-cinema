@@ -1,9 +1,20 @@
-# Experimental USB benchmark protocol
+# 500C USB benchmark protocol v1
 
-The handler fragment is not linked into firmware. Before enabling it, audit existing Canon and ML vendor operation IDs, callback ABI, response conventions, buffer cache coherency and transaction serialization. Choose an unused opcode explicitly; no default is assigned.
+Experimental GPL-2.0-only firmware patch against pinned upstream 142472e95054d73640f50789ac0fd66325499d82. Not a recording protocol or USB host implementation.
 
-Host requests one device-to-host data transaction with parameter 1 equal to byte count (1..131072). Other parameters are reserved. Payload byte i equals i modulo 256. Response is OK on successful send, error otherwise. Host measures elapsed monotonic time across the complete transaction and verifies bytes using tools/usb_benchmark.py.
+## Commands
+Use PTP USB opcode 0xA1E8 within an open PTP session.
+- Parameter 1 = 0x500B: identity, no data phase. Successful response parameters: 0x35303043, 1.
+- Parameter 1 = 0x500C, parameter 2 = byte count (1..131072): device-to-host data phase with byte i equal to i modulo 256. Successful response has no parameters.
+- Legacy version commands remain; arbitrary memory and remote menu commands are excluded from this experimental build.
 
-Start at 256 bytes, then 4096, 32768 and 131072. Repeat 20 times per size. Record median throughput, failures and camera state. Do not run during recording until idle and LiveView tests pass. No arbitrary memory access, storage writes or RAW capture in this experiment.
+Identity is a compatibility check, not authentication. The old standalone handler draft is not linked.
 
-The host verifier supports larger captures for future revisions; the firmware draft intentionally caps the static allocation at 128 KiB. No physical test or firmware compile has yet validated this fragment.
+## Host
+Python 3, PyUSB and libusb. The client requires explicit product ID and experimental firmware confirmation. It does not detach kernel drivers or change USB configuration. It validates transaction IDs, lengths, response codes and payload bytes. On a transport error reconnect before another session.
+
+## Validation
+Build 49925551096 passed compilation, ZIP and linked symbol checks. No physical camera validation yet. Do not install on a camera based solely on CI success.
+First validate boot and normal operation using a controlled hardware plan, then passive discovery, then identity and 1 KiB synthetic transfer. Increase size only after success. Stop on hangs, disconnects, unexpected heating or camera errors. Do not write boot flags or flash firmware as part of this benchmark.
+Report only model, firmware, payload size, elapsed time and error status; exclude serial numbers and personal metadata.
+Throughput includes command and response overhead and synthetic payload generation, not RAW capture or SSD writes.
