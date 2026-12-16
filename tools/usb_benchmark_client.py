@@ -1,5 +1,7 @@
 """Experimental 500C benchmark. Use only with verified experimental firmware."""
 import argparse
+import json
+from tools.usb_sustained import measure
 from tools.usb_ptp_discover import candidates
 from tools.ptp_usb_transport import BulkTransport
 from tools.ptp_session import Session
@@ -10,6 +12,7 @@ def main():
     p.add_argument("--confirm-experimental-firmware",required=True,action="store_true")
     p.add_argument("--size",type=int,default=4096,choices=[1024,4096,16384,65536,131072])
     p.add_argument("--confirm-exclusive-ptp-access",action="store_true",required=True)
+    p.add_argument('--count',type=int,choices=range(1,129),default=1,metavar='1..128')
     args=p.parse_args()
     import usb.core
     import usb.util
@@ -40,8 +43,7 @@ def main():
         session.open()
         try:
             session.identify()
-            speed=session.benchmark(args.size)
-            print(f"Verified {args.size} bytes: {speed:.3f} MiB/s")
+            print(json.dumps(measure(session,args.size,args.count),sort_keys=True))
         finally:
             if session.active and not session.failed:
                 session.close()
