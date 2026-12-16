@@ -24,3 +24,9 @@ jobs:
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror -DRICE_SELFTEST tools/rice_codec.c -o /tmp/rice_codec
           /tmp/rice_codec
+      - name: ARMv5TE compile-only check
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-dev
+          arm-none-eabi-gcc -std=c99 -Os -march=armv5te -marm -ffreestanding -Wall -Wextra -Werror -c tools/rice_codec.c -o /tmp/rice_arm.o
+          arm-none-eabi-size /tmp/rice_arm.o
