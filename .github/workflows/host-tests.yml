@@ -20,3 +20,7 @@ jobs:
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror tools/rice_reference.c -o /tmp/rice_reference
           /tmp/rice_reference
+      - name: Rice C codec self-test
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -DRICE_SELFTEST tools/rice_codec.c -o /tmp/rice_codec
+          /tmp/rice_codec
