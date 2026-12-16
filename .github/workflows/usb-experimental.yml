@@ -26,7 +26,7 @@ jobs:
       - name: Apply USB benchmark patch
         run: python3 scripts/apply-usb-benchmark.py
       - name: Compile USB experimental firmware
-        run: make -C upstream/platform/500D.111 -j2 CONFIG_QEMU=n FATAL_WARNINGS=y
+        run: make -C upstream/platform/500D.111 -j2 CONFIG_QEMU=n CONFIG_PTP=y CONFIG_PTP_ML=y FATAL_WARNINGS=y
       - name: Verify package
         run: |
           cd upstream/platform/500D.111/build
@@ -35,5 +35,7 @@ jobs:
           sha256sum magiclantern.zip
       - name: Check PTP handler linked
         run: |
-          find upstream/platform/500D.111 -name '*.o' -print | grep 'ptp-ml'
-          find upstream/platform/500D.111 -name '*.elf' -print
+          map=upstream/platform/500D.111/build/autoexec.map
+          test -s "$map"
+          grep -n 'ptp-ml' "$map"
+          grep -n 'cinema_payload' "$map" || true
