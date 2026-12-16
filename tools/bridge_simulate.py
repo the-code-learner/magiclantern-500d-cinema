@@ -5,7 +5,7 @@ import json
 import time
 from tools.bridge_buffer import FrameQueue
 from tools.bridge_writer import Spool
-from tools.bridge_reader import frames
+from tools.bridge_manifest import complete, verify_complete
 
 def simulate(path,count,size,capacity,batch=1):
     if not 1<=count<=1024 or not 1<=size<=16*1024*1024 or not 1<=batch<=count:
@@ -27,16 +27,8 @@ def simulate(path,count,size,capacity,batch=1):
     finally:
         spool.close()
     elapsed=time.monotonic()-start
-    actual=hashlib.sha256()
-    verified=0
-    with open(path,"rb") as stream:
-        for _,data in frames(stream):
-            actual.update(data)
-            verified+=1
-    if verified!=count or actual.digest()!=expected.digest():
-        raise ValueError("capture verification failed")
-    return {"frames":verified,"payload_bytes":count*size,"seconds":elapsed,
-            "sha256":actual.hexdigest(),"synthetic":True}
+    complete(path,{"frames":count,"payload_bytes":count*size,"sha256":expected.hexdigest()})
+    return {**verify_complete(path),"seconds":elapsed,"synthetic":True}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
