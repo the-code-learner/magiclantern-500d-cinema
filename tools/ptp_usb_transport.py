@@ -25,9 +25,13 @@ class BulkTransport:
         return data
 
     def read_more(self):
+        if len(self.pending)>=131072+64:
+            raise ValueError('USB receive buffer exceeded')
         chunk=bytes(self.ep_in.read(self.packet_size,self.timeout))
         if not chunk:
             raise IOError("empty USB read")
+        if len(self.pending)+len(chunk)>131072+64:
+            raise ValueError('USB receive buffer exceeded')
         self.pending.extend(chunk)
 
     def exchange(self,request,expect_data):
@@ -39,7 +43,12 @@ class BulkTransport:
             first=self.read_container(131072+12 if expect_data else 32)
             kind=struct.unpack_from("<H",first,4)[0]
             if expect_data and kind==2:
-                return first,self.read_container(32)
+                response=self.read_container(32)
+                if struct.unpack_from('<H',response,4)[0]!=3:
+                    raise ValueError('expected PTP response after data')
+                return first,response
+            if kind!=3:
+                raise ValueError('expected PTP response')
             return None,first
         except Exception:
             self.failed=True
