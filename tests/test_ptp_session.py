@@ -24,14 +24,16 @@ class SessionTests(unittest.TestCase):
         t=FakeTransport()
         s=Session(t)
         s.open()
+        s.identify()
         self.assertGreater(s.benchmark(256),0)
         s.close()
         self.assertFalse(s.active)
-        self.assertEqual(t.calls,[(0x1002,0),(0xa1e8,1),(0x1003,2)])
+        self.assertEqual(t.calls,[(0x1002,0),(0xa1e8,1),(0xa1e8,2),(0x1003,3)])
     def test_timeout(self):
         t=FakeTransport()
         s=Session(t)
         s.open()
+        s.identify()
         t.fail=True
         with self.assertRaises(TimeoutError):
             s.benchmark(256)
@@ -60,3 +62,17 @@ class SessionTests(unittest.TestCase):
             s.identify()
         with self.assertRaises(RuntimeError):
             s.benchmark(1024)
+    def test_identity_required_each_session(self):
+        s=Session(FakeTransport())
+        s.open()
+        with self.assertRaises(RuntimeError):
+            s.benchmark(256)
+        s.identify()
+        tid=s.tid
+        with self.assertRaises(ValueError):
+            s.benchmark(0)
+        self.assertEqual(s.tid,tid)
+        s.close()
+        s.open()
+        with self.assertRaises(RuntimeError):
+            s.benchmark(256)
