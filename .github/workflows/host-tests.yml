@@ -16,3 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - name: Rice reference self-test
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror tools/rice_reference.c -o /tmp/rice_reference
+          /tmp/rice_reference
