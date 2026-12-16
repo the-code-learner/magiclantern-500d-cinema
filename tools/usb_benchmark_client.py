@@ -9,6 +9,7 @@ def main():
     p.add_argument("--pid",required=True,type=lambda s:int(s,16))
     p.add_argument("--confirm-experimental-firmware",required=True,action="store_true")
     p.add_argument("--size",type=int,default=4096,choices=[1024,4096,16384,65536,131072])
+    p.add_argument("--confirm-exclusive-ptp-access",action="store_true",required=True)
     args=p.parse_args()
     import usb.core
     import usb.util
@@ -26,11 +27,17 @@ def main():
             raise SystemExit("Interface busy; close camera applications first")
     except NotImplementedError:
         pass
+    if ep_in is None or ep_out is None:
+        raise SystemExit("Required USB bulk endpoints absent")
+    intf=cfg[(iface,alt)]
+    ep_in=usb.util.find_descriptor(intf,bEndpointAddress=ins[0])
+    ep_out=usb.util.find_descriptor(intf,bEndpointAddress=outs[0])
+    if ep_in is None or ep_out is None:
+        raise SystemExit("Required USB bulk endpoints absent")
     usb.util.claim_interface(dev,iface)
     try:
-        intf=cfg[(iface,alt)]
-        ep_in=usb.util.find_descriptor(intf,bEndpointAddress=ins[0])
-        ep_out=usb.util.find_descriptor(intf,bEndpointAddress=outs[0])
+        if not 12<=ep_in.wMaxPacketSize<=16384:
+            raise SystemExit("Unsupported endpoint packet size")
         session=Session(BulkTransport(ep_in,ep_out,packet_size=ep_in.wMaxPacketSize))
         session.open()
         try:
