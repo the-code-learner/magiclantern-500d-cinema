@@ -1,0 +1,39 @@
+name: 500C USB experimental
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/usb-experimental.yml'
+      - 'scripts/apply-usb-benchmark.py'
+      - 'scripts/fetch-upstream.sh'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install candidate toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libnewlib-dev build-essential git python3 python3-pil python3-docutils zip unzip
+          arm-none-eabi-gcc --version
+      - name: Fetch pinned upstream
+        run: bash scripts/fetch-upstream.sh
+      - name: Apply USB benchmark patch
+        run: python3 scripts/apply-usb-benchmark.py
+      - name: Compile USB experimental firmware
+        run: make -C upstream/platform/500D.111 -j2 CONFIG_QEMU=n FATAL_WARNINGS=y
+      - name: Verify package
+        run: |
+          cd upstream/platform/500D.111/build
+          unzip -t magiclantern.zip
+          unzip -Z1 magiclantern.zip | grep -E '(^|/)autoexec\.bin$'
+          sha256sum magiclantern.zip
+      - name: Check PTP handler linked
+        run: |
+          find upstream/platform/500D.111 -name '*.o' -print | grep 'ptp-ml'
+          find upstream/platform/500D.111 -name '*.elf' -print
