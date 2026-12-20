@@ -1,0 +1,113 @@
+name: 500C PR checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python syntax gate
+        run: python3 -m compileall -q tools tests scripts
+      - name: Host unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Rice reference self-test
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror tools/rice_reference.c -o /tmp/rice_reference
+          /tmp/rice_reference
+      - name: Rice C codec self-test
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -DRICE_SELFTEST tools/rice_codec.c -o /tmp/rice_codec
+          /tmp/rice_codec
+
+  armv5te-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-dev
+          arm-none-eabi-gcc --version
+      - name: ARMv5TE compile-only check
+        run: |
+          arm-none-eabi-gcc -std=c99 -Os -march=armv5te -marm -ffreestanding -Wall -Wextra -Werror -c tools/rice_codec.c -o /tmp/rice_arm.o
+          arm-none-eabi-size /tmp/rice_arm.o
+      - name: Adaptive codec ARM compile
+        run: |
+          arm-none-eabi-gcc -std=c99 -Os -march=armv5te -marm -ffreestanding -Wall -Wextra -Werror -c tools/rice_block.c -o /tmp/rice_block_arm.o
+          arm-none-eabi-size /tmp/rice_block_arm.o
+
+  patch-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned upstream shallow
+        run: bash scripts/fetch-upstream.sh --shallow
+      - name: Apply diagnostics patch
+        run: python3 scripts/apply-diagnostics.py
+      - name: Apply USB benchmark patch
+        run: python3 scripts/apply-usb-benchmark.py
+      - name: Audit the real patch scope
+        run: |
+          git -C upstream diff > 500c-applied.patch
+          python3 scripts/audit-patch-diff.py \
+            --patch 500c-applied.patch \
+            --policy audit/patch-policy.json \
+            --source-root upstream \
+            --report audit-report.md \
+            --json audit-summary.json
+      - name: Show the audit in the run log
+        run: cat audit-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 500c-patch-audit
+          path: |
+            audit-report.md
+            audit-summary.json
+            500c-applied.patch
+          retention-days: 14
+
+  no-camera-builds-on-pr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refuse experimental camera builds from PR runs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, sys
+          # Built from fragments so this workflow does not match its own patterns.
+          camera_build = re.compile("|".join([
+              "magiclantern" + r"\.zip",
+              "UNT" + "ESTED",
+              "make -C upstream/" + "platform",
+          ]))
+          offenders = []
+          for path in sorted(Path(".github/workflows").glob("*.yml")):
+              text = path.read_text()
+              if "pull_request" in text and camera_build.search(text):
+                  offenders.append(str(path))
+          if offenders:
+              print("PR-triggered workflows must not build or publish camera packages:", file=sys.stderr)
+              for name in offenders:
+                  print(f"  - {name}", file=sys.stderr)
+              sys.exit(1)
+          print("no PR-triggered workflow builds or publishes camera packages")
+          PY

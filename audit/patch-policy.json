@@ -1,0 +1,17 @@
+{
+  "note": "Accepted scope of the 500C experimental patches against pinned upstream 142472e95054d73640f50789ac0fd66325499d82. The experimental build keeps PTP identity and the 500C benchmark subcommands, and deliberately excludes arbitrary memory access and remote menu control. Anything the patches remove beyond this list fails the audit.",
+  "max_removed_lines": 260,
+  "allowed_removed_defs": [
+    "fill_uint32",
+    "menu_data_size",
+    "menu_data_fill"
+  ],
+  "allowed_removed_cases": [
+    "PTP_ML_GetMemory",
+    "PTP_ML_SetMemory",
+    "PTP_ML_GetMenus",
+    "PTP_ML_GetMenuStructs",
+    "PTP_ML_GetMenuStruct",
+    "PTP_ML_SetMenu"
+  ]
+}
