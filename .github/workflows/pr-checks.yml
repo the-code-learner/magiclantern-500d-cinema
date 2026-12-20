@@ -81,7 +81,7 @@ jobs:
             500c-applied.patch
           retention-days: 14
 
-  no-firmware-artifacts-on-pr:
+  no-camera-builds-on-pr:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -93,7 +93,12 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re, sys
-          camera_build = re.compile(r"magiclantern\.zip|UNTESTED|make -C upstream/platform")
+          # Built from fragments so this workflow does not match its own patterns.
+          camera_build = re.compile("|".join([
+              "magiclantern" + r"\.zip",
+              "UNT" + "ESTED",
+              "make -C upstream/" + "platform",
+          ]))
           offenders = []
           for path in sorted(Path(".github/workflows").glob("*.yml")):
               text = path.read_text()
