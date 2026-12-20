@@ -1,12 +1,11 @@
+import importlib
 import json
 import sys
 import unittest
 from pathlib import Path
 
-import importlib
-auditor = importlib.import_module(
-    "audit-patch-diff",
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+auditor = importlib.import_module("audit-patch-diff")
 
 SAMPLE_PATCH = """diff --git a/src/ptp-ml.c b/src/ptp-ml.c
 index 8edbebf..c27b1fd 100644
@@ -14,19 +13,19 @@ index 8edbebf..c27b1fd 100644
 +++ b/src/ptp-ml.c
 @@ -15,63 +15,7 @@
 -static void fill_uint32(char* data, uint32_t value) {
--	uint8_t* d = (uint8_t*)data;
--	*d = value & 0xFF;
+-\tuint8_t* d = (uint8_t*)data;
+-\t*d = value & 0xFF;
 -}
 -
 -uint32_t menu_data_size(struct menu_entry * m2) {
--	uint32_t size = 0;
--	return size;
+-\tuint32_t size = 0;
+-\treturn size;
 -}
 +static unsigned char cinema_payload[128*1024] __attribute__((aligned(32)));
 @@ -87,6 +31,24 @@
--		case PTP_ML_GetMemory:
--			msg.param_count = 1;
--			break;
+-\t\tcase PTP_ML_GetMemory:
+-\t\t\tmsg.param_count = 1;
+-\t\t\tbreak;
 +        case 0x500B: /* 500C protocol identity, version 1 */
 +            msg.param_count = 2;
 +            break;
@@ -38,7 +37,7 @@ diff --git a/modules/raw_video/mlv_lite/mlv_lite.c b/modules/raw_video/mlv_lite/
 +++ b/modules/raw_video/mlv_lite/mlv_lite.c
 @@ -4014,6 +4014,10 @@
 +static MENU_UPDATE_FUNC(cinema_buffer_update)
-+
++{
 +    MENU_SET_VALUE("N/A");
 +}
 """
